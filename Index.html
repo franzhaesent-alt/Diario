@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <!-- Configuração de codificação e viewport para telemóvel, tablet e desktop -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diário de Bordo — Caminhão Pesado</title>
+  <style>
+    :root {
+      --bg-page: #070b14;
+      --bg-card: rgba(15, 23, 42, 0.86);
+      --bg-card-elevated: rgba(20, 30, 54, 0.92);
+      --bg-input: #090f1d;
+      --bg-subtle: #182338;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --border-focus: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #0ea5e9;
+      --accent-glow: rgba(14, 165, 233, 0.22);
+      --success: #10b981;
+      --success-hover: #059669;
+      --warning: #f59e0b;
+      --warning-hover: #d97706;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --radius: 18px;
+      --radius-md: 13px;
+      --radius-sm: 10px;
+      --shadow-card: 0 20px 45px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(14, 165, 233, 0.13), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.07), transparent 45%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.48;
+      overflow-x: hidden;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 14px 84px;
+    }
+
+    @media (min-width: 640px) {
+      .app-wrapper {
+        padding: 30px 22px 92px;
+      }
+    }
+
+    /* Cabeçalho moderno com logotipo técnico e métricas em tempo real */
+    .app-header {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.34), rgba(15, 23, 42, 0.92) 55%, rgba(8, 47, 73, 0.32));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .app-header::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6, #10b981);
+      opacity: 0.85;
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 620px) {
+      .header-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      min-width: 0;
+    }
+
+    .truck-logo {
+      flex: 0 0 auto;
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.18), rgba(37, 99, 235, 0.24) 55%, rgba(9, 15, 29, 0.96));
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 12px 24px -10px rgba(14, 165, 233, 0.55);
+      color: #e0f2fe;
+    }
+
+    .app-kicker {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+      margin-bottom: 2px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+
+    @media (min-width: 640px) {
+      .app-title {
+        font-size: 1.58rem;
+      }
+    }
+
+    .app-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      white-space: nowrap;
+      box-shadow: 0 4px 16px -6px rgba(16, 185, 129, 0.45);
+    }
+
+    @media (min-width: 620px) {
+      .status-pill {
+        align-self: center;
+      }
+    }
+
+    .status-pill.editing {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(125, 211, 252, 0.42);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .quick-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    @media (min-width: 600px) {
+      .quick-metrics {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 11px;
+      }
+    }
+
+    .metric-box {
+      background: rgba(9, 15, 29, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      min-width: 0;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .metric-box:hover {
+      border-color: rgba(56, 189, 248, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .edit-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.2), rgba(14, 165, 233, 0.14));
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      color: #e0f2fe;
+      font-size: 0.86rem;
+    }
+
+    @media (min-width: 560px) {
+      .edit-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    /* Secções / Cartões em vidro escuro */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 22px;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .sec-num {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(37, 99, 235, 0.28));
+      color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .step-tag {
+      flex: 0 0 auto;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Grelhas e campos de formulário */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+      margin-bottom: 13px;
+    }
+
+    @media (min-width: 560px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .grid-2 > *,
+    .grid-3 > * {
+      min-width: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+      margin-bottom: 13px;
+    }
+
+    @media (min-width: 560px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .optional-hint {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    input[type="date"],
+    input[type="time"] {
+      max-width: 100%;
+      width: 100%;
+      min-height: 40px;
+      padding: 7px 8px;
+      font-size: 0.82rem;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="date"] {
+      max-width: 142px;
+    }
+
+    input[type="time"] {
+      max-width: 112px;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      margin-left: 1px;
+      padding: 0;
+      width: 14px;
+      height: 14px;
+      opacity: 0.78;
+      cursor: pointer;
+    }
+
+    .grid-3.opening-grid {
+      align-items: end;
+      gap: 10px;
+    }
+
+    .grid-3.op-main-grid {
+      align-items: end;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .grid-3.opening-grid {
+        grid-template-columns: minmax(128px, 148px) minmax(100px, 120px) 1fr;
+      }
+
+      .grid-3.op-main-grid {
+        grid-template-columns: 1.25fr minmax(98px, 118px) 1fr;
+      }
+    }
+
+    @media (max-width: 559px) {
+      input[type="date"] {
+        max-width: 134px;
+        font-size: 0.78rem;
+        padding: 7px 6px;
+      }
+
+      input[type="time"] {
+        max-width: 104px;
+        font-size: 0.78rem;
+        padding: 7px 6px;
+      }
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      background: #0c1528;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .refuel-box {
+      padding: 15px;
+      margin-bottom: 13px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(9, 15, 29, 0.92));
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+
+    .refuel-title {
+      margin: 0 0 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Caixa dedicada quando o tipo escolhido é Troca de Reboque */
+    .trailer-swap-box {
+      padding: 15px;
+      margin-bottom: 13px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.1), rgba(9, 15, 29, 0.92));
+      border: 1px solid rgba(125, 211, 252, 0.36);
+    }
+
+    .trailer-swap-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .trailer-swap-title {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .current-trailer-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Botão auxiliar "Agora" posicionado logo abaixo do campo de hora */
+    .btn-now {
+      align-self: flex-start;
+      margin-top: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: auto;
+      width: auto;
+      transition: all 0.15s ease;
+    }
+
+    .btn-now:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #ffffff;
+    }
+
+    /* Aviso suave não bloqueante antes de confirmar anomalia de KM/hora */
+    .soft-warning-box {
+      margin-top: 10px;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fde68a;
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .soft-warning-box {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .soft-warning-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Seletor segmentado de 1 ou 2 motoristas */
+    .crew-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 5px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .crew-btn {
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .crew-btn:hover:not(.active) {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .crew-btn.active {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 6px 16px -6px rgba(14, 165, 233, 0.65);
+    }
+
+    /* Botões principais */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.8);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #3b82f6, var(--primary));
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #059669);
+      box-shadow: 0 8px 20px -10px rgba(16, 185, 129, 0.75);
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #34d399, var(--success));
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, var(--warning), #d97706);
+      color: #090f1d;
+      font-weight: 700;
+    }
+
+    .btn-warning:hover {
+      background: linear-gradient(135deg, #fbbf24, var(--warning));
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: #f1f5f9;
+    }
+
+    .btn-secondary:hover {
+      background: #283548;
+      border-color: rgba(148, 163, 184, 0.36);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(248, 113, 113, 0.32);
+      color: #fca5a5;
+      width: auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      width: auto;
+      min-height: 36px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+    }
+
+    /* Resumo de KM percorridos */
+    .km-summary {
+      margin-top: 12px;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 15, 29, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .km-summary strong {
+      color: #34d399;
+      font-size: 1.04rem;
+      font-weight: 800;
+    }
+
+    /* Lista de operações registadas */
+    .op-list {
+      list-style: none;
+      margin: 15px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .op-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 15, 29, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      transition: border-color 0.15s ease;
+    }
+
+    .op-item:hover {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .op-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .op-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .op-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+    }
+
+    .op-badge.troca {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .op-badge.abastecimento {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .op-badge.reboque {
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      border-color: rgba(125, 211, 252, 0.42);
+    }
+
+    .op-sub {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .empty-state {
+      margin-top: 14px;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border: 1px dashed rgba(148, 163, 184, 0.24);
+      border-radius: var(--radius-sm);
+      background: rgba(9, 15, 29, 0.45);
+    }
+
+    /* Caixa de relatório em texto */
+    .report-textarea {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      min-height: 280px;
+      resize: vertical;
+      background: var(--bg-input);
+      color: #e2e8f0;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .action-row.two-cols {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Histórico de dias fechados */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .history-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 15, 29, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    @media (min-width: 560px) {
+      .history-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Barra de feedback não bloqueante (nunca usa alert/confirm) */
+    .feedback-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 540px;
+      z-index: 1000;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .feedback-banner.visible {
+      display: flex;
+    }
+
+    .feedback-banner.success {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(6, 78, 59, 0.96);
+      color: #ecfdf5;
+    }
+
+    .feedback-banner.error {
+      border-color: rgba(248, 113, 113, 0.6);
+      background: rgba(127, 29, 29, 0.96);
+      color: #fef2f2;
+    }
+
+    .feedback-banner.warning {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: rgba(120, 53, 15, 0.96);
+      color: #fef3c7;
+    }
+
+    .feedback-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      min-height: auto;
+      width: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-wrapper">
+    <!-- Cabeçalho moderno com logotipo técnico de caminhão pesado e indicadores rápidos -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="truck-logo" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="cabGrad" x1="21" y1="9" x2="33" y2="23" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+              </defs>
+              <!-- Carroçaria / Semi-reboque moderno -->
+              <rect x="2.5" y="6.5" width="18.5" height="15" rx="3" fill="rgba(56, 189, 248, 0.12)" stroke="#7dd3fc" stroke-width="2"/>
+              <line x1="7.5" y1="10.5" x2="16" y2="10.5" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="7.5" y1="14.5" x2="13.5" y2="14.5" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- Cabina aerodinâmica de pesado -->
+              <path d="M21 10.5H27.2C28.1 10.5 28.9 11 29.4 11.7L32.8 16.4C33.2 17 33.5 17.7 33.5 18.5V20.5C33.5 21.1 33 21.5 32.5 21.5H21V10.5Z" fill="url(#cabGrad)" stroke="#bae6fd" stroke-width="1.6" stroke-linejoin="round"/>
+              <!-- Vidro da cabina -->
+              <path d="M24 12.8H27.4L29.7 16H24V12.8Z" fill="#090f1d" fill-opacity="0.78"/>
+              <!-- Rodas com cubo -->
+              <circle cx="9.2" cy="22.5" r="3.6" fill="#090f1d" stroke="#f8fafc" stroke-width="2"/>
+              <circle cx="9.2" cy="22.5" r="1.3" fill="#38bdf8"/>
+              <circle cx="27.2" cy="22.5" r="3.6" fill="#090f1d" stroke="#f8fafc" stroke-width="2"/>
+              <circle cx="27.2" cy="22.5" r="1.3" fill="#38bdf8"/>
+              <!-- Linha de estrada -->
+              <path d="M2.5 28.5H33.5" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="app-kicker">Telemetria &amp; Registo Operacional</span>
+            <h1 class="app-title">Diário de Bordo — Caminhão Pesado</h1>
+            <p class="app-subtitle">Registo de turno, operações, fecho, histórico editável e relatório .TXT</p>
+          </div>
+        </div>
+        <div id="statusPill" class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Turno Aberto</span>
+        </div>
+      </div>
+
+      <div class="quick-metrics" aria-label="Resumo rápido do dia">
+        <div class="metric-box">
+          <span class="metric-label">Data</span>
+          <span id="metricDate" class="metric-value">—</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Conjunto</span>
+          <span id="metricPlates" class="metric-value">Sem matrícula</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Operações</span>
+          <span id="metricOps" class="metric-value">0</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">KM Percorridos</span>
+          <span id="metricKm" class="metric-value">—</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner exibido quando um dia fechado do histórico está em edição -->
+    <div id="editModeBanner" class="edit-banner hidden" role="region" aria-label="Modo de edição de dia anterior">
+      <div>
+        <strong>Modo de edição ativo:</strong> <span id="editModeLabel">A editar dia anterior.</span>
+      </div>
+      <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-sm">Cancelar Edição</button>
+    </div>
+
+    <!-- SECÇÃO 1: MOTORISTAS, VEÍCULO E ABERTURA DO DIA -->
+    <section class="card" aria-labelledby="sec1Title">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="sec-num">1</span>
+          <h2 id="sec1Title" class="card-title">Tripulação, Veículo e Abertura do Dia</h2>
+        </div>
+        <span class="step-tag">Abertura</span>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label>Quantidade de Motoristas</label>
+        </div>
+        <div class="crew-selector" role="group" aria-label="Escolher 1 ou 2 motoristas">
+          <button type="button" id="btn1Motorista" class="crew-btn active" onclick="window.__ativarUmCondutor && window.__ativarUmCondutor()">1 Motorista</button>
+          <button type="button" id="btn2Motoristas" class="crew-btn" onclick="window.__ativarDoisCondutores && window.__ativarDoisCondutores()">2 Motoristas</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom: 13px;">
+        <div class="label-row">
+          <label for="driver1Input">Motorista 1 <span class="optional-hint">(opcional)</span></label>
+        </div>
+        <input type="text" id="driver1Input" placeholder="Nome do motorista 1" autocomplete="off" />
+      </div>
+
+      <div class="field hidden" id="driver2Field" style="margin-bottom: 13px;">
+        <div class="label-row">
+          <label for="driver2Input">Nome do 2º Motorista</label>
+        </div>
+        <input type="text" id="driver2Input" placeholder="Digite o nome do segundo motorista" autocomplete="off" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="label-row">
+            <label for="truckPlateInput">Matrícula do Caminhão</label>
+          </div>
+          <input type="text" id="truckPlateInput" placeholder="Ex.: AA-00-BB" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="trailerPlateInput">Matrícula do Reboque</label>
+          </div>
+          <input type="text" id="trailerPlateInput" placeholder="Ex.: L-123456" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="grid-3 opening-grid">
+        <div class="field">
+          <div class="label-row">
+            <label for="openDateInput">Data</label>
+          </div>
+          <input type="date" id="openDateInput" />
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="openTimeInput">Hora de Abertura</label>
+          </div>
+          <input type="time" id="openTimeInput" />
+          <button type="button" class="btn-now" data-time-target="openTimeInput">Agora</button>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="startKmInput">KM Inicial</label>
+          </div>
+          <input type="number" id="startKmInput" inputmode="numeric" min="0" step="1" placeholder="Ex.: 485200" />
+        </div>
+      </div>
+    </section>
+
+    <!-- SECÇÃO 2: OPERAÇÕES DO DIA -->
+    <section class="card" aria-labelledby="sec2Title">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="sec-num">2</span>
+          <h2 id="sec2Title" class="card-title">Operações do Dia</h2>
+        </div>
+        <span class="step-tag" id="opCountTag">0 registos</span>
+      </div>
+
+      <div class="grid-3 op-main-grid">
+        <div class="field">
+          <div class="label-row">
+            <label for="opTypeSelect">Tipo de Operação</label>
+          </div>
+          <select id="opTypeSelect">
+            <option value="Carga">Carga</option>
+            <option value="Descarga">Descarga</option>
+            <option value="Pausa">Pausa</option>
+            <option value="Abastecimento">Abastecimento</option>
+            <option value="Troca de Reboque">Troca de Reboque</option>
+            <option value="Troca de Cartão" id="optionCardSwap">Troca de Cartão</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="opTimeInput">Hora</label>
+          </div>
+          <input type="time" id="opTimeInput" />
+          <button type="button" class="btn-now" data-time-target="opTimeInput">Agora</button>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="opKmInput">KM</label>
+          </div>
+          <input type="number" id="opKmInput" inputmode="numeric" min="0" step="1" placeholder="KM atual" />
+        </div>
+      </div>
+
+      <!-- Campos dedicados quando o tipo escolhido é Abastecimento -->
+      <div id="refuelFieldsBox" class="refuel-box hidden">
+        <p class="refuel-title">Detalhes do Abastecimento</p>
+        <div class="grid-3" style="margin-bottom: 0;">
+          <div class="field">
+            <div class="label-row">
+              <label for="refuelStationInput">Posto de Abastecimento</label>
+            </div>
+            <input type="text" id="refuelStationInput" placeholder="Ex.: Cepsa, Galp, BP..." autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="refuelLitersInput">Quantidade (Litros)</label>
+            </div>
+            <input type="number" id="refuelLitersInput" inputmode="decimal" min="0.1" step="0.01" placeholder="Ex.: 420" />
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="refuelProductSelect">Produto</label>
+            </div>
+            <select id="refuelProductSelect">
+              <option value="Gasóleo">Gasóleo</option>
+              <option value="AdBlue">AdBlue</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campos dedicados quando o tipo escolhido é Troca de Reboque -->
+      <div id="trailerSwapBox" class="trailer-swap-box hidden">
+        <div class="trailer-swap-header">
+          <p class="trailer-swap-title">Detalhes da Troca de Reboque</p>
+          <span id="currentTrailerIndicator" class="current-trailer-badge">Reboque atual: Não informado</span>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0;">
+          <div class="field">
+            <div class="label-row">
+              <label for="newTrailerPlateInput">Nova Matrícula do Reboque</label>
+            </div>
+            <input type="text" id="newTrailerPlateInput" placeholder="Ex.: L-654321 ou REB-90" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="trailerDamageInput">Avarias / Observações por Escrito <span class="optional-hint">(opcional)</span></label>
+            </div>
+            <input type="text" id="trailerDamageInput" placeholder="Descreva avarias ou estado do reboque..." autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Linha secundária para Local / Nota e Quem vai conduzir (Troca de Cartão) -->
+      <div class="grid-2" id="opSecondaryRow">
+        <div class="field" id="opNoteField">
+          <div class="label-row">
+            <label for="opNoteInput" id="opNoteLabel">Local / Nota <span class="optional-hint">(opcional)</span></label>
+          </div>
+          <input type="text" id="opNoteInput" placeholder="Ex.: Armazém, cliente, área de serviço..." autocomplete="off" />
+        </div>
+
+        <div class="field hidden" id="opDriverField">
+          <div class="label-row">
+            <label for="opAssumeDriverSelect">Quem vai conduzir</label>
+          </div>
+          <select id="opAssumeDriverSelect"></select>
+        </div>
+      </div>
+
+      <!-- Aviso não bloqueante para KM ou hora inferior ao registo anterior -->
+      <div id="opSoftWarningBox" class="soft-warning-box hidden" role="region" aria-label="Aviso de conferência de KM ou hora">
+        <span id="opSoftWarningText"></span>
+        <div class="soft-warning-actions">
+          <button type="button" id="confirmOpWarningBtn" class="btn btn-warning btn-sm">Confirmar Mesmo Assim</button>
+          <button type="button" id="cancelOpWarningBtn" class="btn btn-secondary btn-sm">Corrigir</button>
+        </div>
+      </div>
+
+      <button type="button" id="addOpBtn" class="btn btn-primary">+ Adicionar Operação</button>
+
+      <ul id="operationsList" class="op-list" aria-live="polite"></ul>
+      <div id="emptyOperationsMsg" class="empty-state">Nenhuma operação adicionada ainda neste dia.</div>
+    </section>
+
+    <!-- SECÇÃO 3: FECHO DO DIA E RELATÓRIO .TXT -->
+    <section class="card" aria-labelledby="sec3Title">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="sec-num">3</span>
+          <h2 id="sec3Title" class="card-title">Fecho do Dia e Relatório .TXT</h2>
+        </div>
+        <span class="step-tag">Fecho</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <div class="label-row">
+            <label for="closeTimeInput">Hora de Fecho</label>
+          </div>
+          <input type="time" id="closeTimeInput" />
+          <button type="button" class="btn-now" data-time-target="closeTimeInput">Agora</button>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="endKmInput">KM Final</label>
+          </div>
+          <input type="number" id="endKmInput" inputmode="numeric" min="0" step="1" placeholder="KM no fim do turno" />
+        </div>
+      </div>
+
+      <div class="km-summary">
+        <span>KM Percorridos no Dia:</span>
+        <strong id="kmDistanceDisplay">—</strong>
+      </div>
+
+      <div class="action-row" id="closeDayActionRow">
+        <button type="button" id="closeDayBtn" class="btn btn-success">Fechar Dia e Gerar Relatório</button>
+      </div>
+
+      <div class="action-row hidden" id="saveEditActionRow">
+        <button type="button" id="saveEditBtn" class="btn btn-primary">Guardar Alterações no Histórico</button>
+      </div>
+
+      <div class="field" style="margin-top: 16px;">
+        <div class="label-row">
+          <label for="reportOutputTextarea">Relatório Completo em Texto</label>
+        </div>
+        <textarea
+          id="reportOutputTextarea"
+          class="report-textarea"
+          readonly
+          placeholder="O relatório completo aparecerá aqui ao fechar o dia ou ao visualizar/editar um dia do histórico."
+        ></textarea>
+      </div>
+
+      <div class="action-row two-cols">
+        <button type="button" id="copyReportBtn" class="btn btn-secondary">Copiar para Área de Transferência</button>
+        <button type="button" id="downloadTxtBtn" class="btn btn-primary">Baixar Arquivo .TXT</button>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="newDayBtn" class="btn btn-warning">Iniciar Novo Dia (Limpar Turno Atual)</button>
+      </div>
+    </section>
+
+    <!-- SECÇÃO 4: HISTÓRICO DE DIAS FECHADOS -->
+    <section class="card" aria-labelledby="sec4Title">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="sec-num">4</span>
+          <h2 id="sec4Title" class="card-title">Histórico de Dias Fechados</h2>
+        </div>
+        <span class="step-tag" id="historyCountTag">0 dias</span>
+      </div>
+
+      <div id="historyList" class="history-list" aria-live="polite"></div>
+      <div id="emptyHistoryMsg" class="empty-state">Nenhum dia fechado guardado no histórico ainda.</div>
+    </section>
+  </main>
+
+  <!-- Barra discreta de notificação (nunca usa alert() ou confirm()) -->
+  <div id="feedbackBanner" class="feedback-banner" role="status" aria-live="polite">
+    <span id="feedbackMessage"></span>
+    <button type="button" id="feedbackCloseBtn" class="feedback-close" aria-label="Fechar aviso">✕</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Chaves de armazenamento redundantes para evitar perda de dados ao fechar ou recarregar
+      const STORAGE_CURRENT_KEY = 'diario_bordo_pesados_turno_atual_v3';
+      const STORAGE_HISTORY_KEY = 'diario_bordo_pesados_historico_v3';
+      const STORAGE_EDIT_KEY = 'diario_bordo_pesados_edicao_v3';
+      const WINDOW_NAME_PREFIX = 'DIARIO_BORDO_PESADOS_V3::';
+
+      const els = {
+        statusPill: document.getElementById('statusPill'),
+        statusText: document.getElementById('statusText'),
+        metricDate: document.getElementById('metricDate'),
+        metricPlates: document.getElementById('metricPlates'),
+        metricOps: document.getElementById('metricOps'),
+        metricKm: document.getElementById('metricKm'),
+        editModeBanner: document.getElementById('editModeBanner'),
+        editModeLabel: document.getElementById('editModeLabel'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        btn1Motorista: document.getElementById('btn1Motorista'),
+        btn2Motoristas: document.getElementById('btn2Motoristas'),
+        driver1Input: document.getElementById('driver1Input'),
+        driver2Field: document.getElementById('driver2Field'),
+        driver2Input: document.getElementById('driver2Input'),
+        truckPlateInput: document.getElementById('truckPlateInput'),
+        trailerPlateInput: document.getElementById('trailerPlateInput'),
+        openDateInput: document.getElementById('openDateInput'),
+        openTimeInput: document.getElementById('openTimeInput'),
+        startKmInput: document.getElementById('startKmInput'),
+        opTypeSelect: document.getElementById('opTypeSelect'),
+        optionCardSwap: document.getElementById('optionCardSwap'),
+        opTimeInput: document.getElementById('opTimeInput'),
+        opKmInput: document.getElementById('opKmInput'),
+        refuelFieldsBox: document.getElementById('refuelFieldsBox'),
+        refuelStationInput: document.getElementById('refuelStationInput'),
+        refuelLitersInput: document.getElementById('refuelLitersInput'),
+        refuelProductSelect: document.getElementById('refuelProductSelect'),
+        trailerSwapBox: document.getElementById('trailerSwapBox'),
+        currentTrailerIndicator: document.getElementById('currentTrailerIndicator'),
+        newTrailerPlateInput: document.getElementById('newTrailerPlateInput'),
+        trailerDamageInput: document.getElementById('trailerDamageInput'),
+        opSecondaryRow: document.getElementById('opSecondaryRow'),
+        opNoteField: document.getElementById('opNoteField'),
+        opNoteLabel: document.getElementById('opNoteLabel'),
+        opNoteInput: document.getElementById('opNoteInput'),
+        opDriverField: document.getElementById('opDriverField'),
+        opAssumeDriverSelect: document.getElementById('opAssumeDriverSelect'),
+        opSoftWarningBox: document.getElementById('opSoftWarningBox'),
+        opSoftWarningText: document.getElementById('opSoftWarningText'),
+        confirmOpWarningBtn: document.getElementById('confirmOpWarningBtn'),
+        cancelOpWarningBtn: document.getElementById('cancelOpWarningBtn'),
+        addOpBtn: document.getElementById('addOpBtn'),
+        opCountTag: document.getElementById('opCountTag'),
+        operationsList: document.getElementById('operationsList'),
+        emptyOperationsMsg: document.getElementById('emptyOperationsMsg'),
+        closeTimeInput: document.getElementById('closeTimeInput'),
+        endKmInput: document.getElementById('endKmInput'),
+        kmDistanceDisplay: document.getElementById('kmDistanceDisplay'),
+        closeDayActionRow: document.getElementById('closeDayActionRow'),
+        closeDayBtn: document.getElementById('closeDayBtn'),
+        saveEditActionRow: document.getElementById('saveEditActionRow'),
+        saveEditBtn: document.getElementById('saveEditBtn'),
+        reportOutputTextarea: document.getElementById('reportOutputTextarea'),
+        copyReportBtn: document.getElementById('copyReportBtn'),
+        downloadTxtBtn: document.getElementById('downloadTxtBtn'),
+        newDayBtn: document.getElementById('newDayBtn'),
+        historyList: document.getElementById('historyList'),
+        historyCountTag: document.getElementById('historyCountTag'),
+        emptyHistoryMsg: document.getElementById('emptyHistoryMsg'),
+        feedbackBanner: document.getElementById('feedbackBanner'),
+        feedbackMessage: document.getElementById('feedbackMessage'),
+        feedbackCloseBtn: document.getElementById('feedbackCloseBtn')
+      };
+
+      let feedbackTimer = null;
+      let pendingOperationPayload = null;
+
+      function notify(msg, variant) {
+        variant = variant || 'info';
+        els.feedbackMessage.textContent = msg;
+        els.feedbackBanner.className = 'feedback-banner visible ' + variant;
+
+        if (feedbackTimer) {
+          clearTimeout(feedbackTimer);
+        }
+        feedbackTimer = setTimeout(function () {
+          els.feedbackBanner.className = 'feedback-banner';
+        }, 4200);
+      }
+
+      function clearSoftOperationWarning() {
+        pendingOperationPayload = null;
+        els.opSoftWarningText.textContent = '';
+        els.opSoftWarningBox.classList.add('hidden');
+      }
+
+      function getTodayIso() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd;
+      }
+
+      function getCurrentTimeHHMM() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return hh + ':' + mm;
+      }
+
+      function formatDatePt(isoDate) {
+        if (!isoDate || typeof isoDate !== 'string') return 'Não informada';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function formatNumberPt(val) {
+        const num = Number(val);
+        if (Number.isNaN(num)) return String(val || '0');
+        return Number.isInteger(num) ? String(num) : num.toFixed(2).replace('.', ',');
+      }
+
+      function createDefaultDayState(fixedData) {
+        const base = {
+          id: 'dia-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          driverCount: 1,
+          driver1: '',
+          driver2: '',
+          truckPlate: '',
+          trailerPlate: '',
+          openDate: getTodayIso(),
+          openTime: '',
+          startKm: '',
+          operations: [],
+          closeTime: '',
+          endKm: '',
+          closed: false,
+          closedAt: ''
+        };
+
+        if (fixedData && typeof fixedData === 'object') {
+          base.driverCount = Number(fixedData.driverCount) === 2 ? 2 : 1;
+          base.driver1 = fixedData.driver1 || '';
+          base.driver2 = fixedData.driver2 || '';
+          base.truckPlate = fixedData.truckPlate || '';
+          base.trailerPlate = fixedData.trailerPlate || '';
+        }
+
+        return base;
+      }
+
+      function extractFixedData(dayObj) {
+        if (!dayObj || typeof dayObj !== 'object') {
+          return { driverCount: 1, driver1: '', driver2: '', truckPlate: '', trailerPlate: '' };
+        }
+        return {
+          driverCount: Number(dayObj.driverCount) === 2 ? 2 : 1,
+          driver1: dayObj.driver1 || '',
+          driver2: dayObj.driver2 || '',
+          truckPlate: dayObj.truckPlate || '',
+          trailerPlate: dayObj.trailerPlate || ''
+        };
+      }
+
+      let currentDay = createDefaultDayState();
+      let closedHistory = [];
+      let editingHistoryId = null;
+      let draftBeforeEdit = null;
+
+      function safeParseJson(raw) {
+        if (!raw || typeof raw !== 'string') return null;
+        try {
+          return JSON.parse(raw);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function readStorageLayer(storageObj, key) {
+        try {
+          if (!storageObj) return null;
+          return safeParseJson(storageObj.getItem(key));
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeStorageLayer(storageObj, key, value) {
+        try {
+          if (!storageObj) return false;
+          storageObj.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function readWindowNamePayload() {
+        try {
+          if (typeof window.name !== 'string' || !window.name.startsWith(WINDOW_NAME_PREFIX)) {
+            return null;
+          }
+          return safeParseJson(window.name.slice(WINDOW_NAME_PREFIX.length));
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeWindowNamePayload(payload) {
+        try {
+          window.name = WINDOW_NAME_PREFIX + JSON.stringify(payload);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function loadFromStorage() {
+        const localCurrent = readStorageLayer(window.localStorage, STORAGE_CURRENT_KEY);
+        const sessionCurrent = readStorageLayer(window.sessionStorage, STORAGE_CURRENT_KEY);
+        const winPayload = readWindowNamePayload();
+
+        const chosenCurrent = localCurrent || sessionCurrent || (winPayload && winPayload.currentDay) || null;
+        if (chosenCurrent && typeof chosenCurrent === 'object') {
+          currentDay = Object.assign(createDefaultDayState(), chosenCurrent);
+          if (!Array.isArray(currentDay.operations)) {
+            currentDay.operations = [];
+          }
+          currentDay.driverCount = Number(currentDay.driverCount) === 2 ? 2 : 1;
+        }
+
+        const localHistory = readStorageLayer(window.localStorage, STORAGE_HISTORY_KEY);
+        const sessionHistory = readStorageLayer(window.sessionStorage, STORAGE_HISTORY_KEY);
+        const chosenHistory = Array.isArray(localHistory)
+          ? localHistory
+          : (Array.isArray(sessionHistory)
+            ? sessionHistory
+            : (winPayload && Array.isArray(winPayload.closedHistory) ? winPayload.closedHistory : []));
+
+        closedHistory = chosenHistory.map(function (item) {
+          const normalized = Object.assign(createDefaultDayState(), item, { closed: true });
+          if (!Array.isArray(normalized.operations)) {
+            normalized.operations = [];
+          }
+          normalized.driverCount = Number(normalized.driverCount) === 2 ? 2 : 1;
+          return normalized;
+        });
+
+        const editState = readStorageLayer(window.sessionStorage, STORAGE_EDIT_KEY) ||
+          readStorageLayer(window.localStorage, STORAGE_EDIT_KEY) ||
+          (winPayload && winPayload.editState) || null;
+
+        if (editState && editState.editingHistoryId) {
+          const targetExists = closedHistory.some(function (h) {
+            return h.id === editState.editingHistoryId;
+          });
+          if (targetExists) {
+            editingHistoryId = editState.editingHistoryId;
+            draftBeforeEdit = editState.draftBeforeEdit
+              ? Object.assign(createDefaultDayState(), editState.draftBeforeEdit)
+              : null;
+          }
+        }
+
+        saveToStorage();
+      }
+
+      function saveToStorage() {
+        const editPayload = editingHistoryId
+          ? { editingHistoryId: editingHistoryId, draftBeforeEdit: draftBeforeEdit }
+          : null;
+
+        const okLocalCurrent = writeStorageLayer(window.localStorage, STORAGE_CURRENT_KEY, currentDay);
+        const okLocalHistory = writeStorageLayer(window.localStorage, STORAGE_HISTORY_KEY, closedHistory);
+
+        writeStorageLayer(window.sessionStorage, STORAGE_CURRENT_KEY, currentDay);
+        writeStorageLayer(window.sessionStorage, STORAGE_HISTORY_KEY, closedHistory);
+
+        if (editPayload) {
+          writeStorageLayer(window.sessionStorage, STORAGE_EDIT_KEY, editPayload);
+          writeStorageLayer(window.localStorage, STORAGE_EDIT_KEY, editPayload);
+        } else {
+          try { window.sessionStorage.removeItem(STORAGE_EDIT_KEY); } catch (e) {}
+          try { window.localStorage.removeItem(STORAGE_EDIT_KEY); } catch (e) {}
+        }
+
+        const okWin = writeWindowNamePayload({
+          currentDay: currentDay,
+          closedHistory: closedHistory,
+          editState: editPayload
+        });
+
+        if (!okLocalCurrent && !okLocalHistory && !okWin) {
+          notify('Aviso: armazenamento local restrito neste navegador.', 'error');
+        }
+      }
+
+      function captureFormIntoActiveRecord() {
+        currentDay.driver1 = els.driver1Input.value;
+        currentDay.driver2 = els.driver2Input.value;
+        currentDay.truckPlate = els.truckPlateInput.value;
+        currentDay.trailerPlate = els.trailerPlateInput.value;
+        currentDay.openDate = els.openDateInput.value || getTodayIso();
+        currentDay.openTime = els.openTimeInput.value;
+        currentDay.startKm = els.startKmInput.value === '' ? '' : Number(els.startKmInput.value);
+        currentDay.closeTime = els.closeTimeInput.value;
+        currentDay.endKm = els.endKmInput.value === '' ? '' : Number(els.endKmInput.value);
+        currentDay.driverCount = Number(currentDay.driverCount) === 2 ? 2 : 1;
+      }
+
+      function persistSnapshotNow() {
+        captureFormIntoActiveRecord();
+        saveToStorage();
+      }
+
+      function calculateKmDistance(dayObj) {
+        if (dayObj.startKm === '' || dayObj.endKm === '' || dayObj.startKm === null || dayObj.endKm === null) {
+          return null;
+        }
+        const sKm = Number(dayObj.startKm);
+        const eKm = Number(dayObj.endKm);
+        if (Number.isNaN(sKm) || Number.isNaN(eKm) || eKm < sKm) {
+          return null;
+        }
+        return eKm - sKm;
+      }
+
+      function updateKmDistanceDisplay() {
+        const startRaw = els.startKmInput.value;
+        const endRaw = els.endKmInput.value;
+
+        if (startRaw === '' || endRaw === '') {
+          els.kmDistanceDisplay.textContent = 'Preencha KM inicial e final';
+          els.kmDistanceDisplay.style.color = '#94a3b8';
+          els.metricKm.textContent = '—';
+          return;
+        }
+
+        const sKm = Number(startRaw);
+        const eKm = Number(endRaw);
+
+        if (Number.isNaN(sKm) || Number.isNaN(eKm)) {
+          els.kmDistanceDisplay.textContent = 'Valor inválido';
+          els.kmDistanceDisplay.style.color = '#f87171';
+          els.metricKm.textContent = 'Inválido';
+          return;
+        }
+
+        if (eKm < sKm) {
+          els.kmDistanceDisplay.textContent = 'KM final menor que KM inicial';
+          els.kmDistanceDisplay.style.color = '#f87171';
+          els.metricKm.textContent = 'Erro KM';
+          return;
+        }
+
+        const diff = (eKm - sKm) + ' km';
+        els.kmDistanceDisplay.textContent = diff;
+        els.kmDistanceDisplay.style.color = '#34d399';
+        els.metricKm.textContent = diff;
+      }
+
+      function updateQuickMetrics() {
+        const dateVal = els.openDateInput.value || currentDay.openDate || getTodayIso();
+        els.metricDate.textContent = formatDatePt(dateVal);
+
+        const truck = (els.truckPlateInput.value || currentDay.truckPlate || '').trim();
+        const trailer = (els.trailerPlateInput.value || currentDay.trailerPlate || '').trim();
+        if (truck && trailer) {
+          els.metricPlates.textContent = truck + ' / ' + trailer;
+        } else if (truck) {
+          els.metricPlates.textContent = truck;
+        } else if (trailer) {
+          els.metricPlates.textContent = trailer;
+        } else {
+          els.metricPlates.textContent = 'Sem matrícula';
+        }
+
+        const opsLen = Array.isArray(currentDay.operations) ? currentDay.operations.length : 0;
+        els.metricOps.textContent = String(opsLen);
+      }
+
+      function syncAssumeDriverOptions() {
+        const d1 = (currentDay.driver1 || '').trim() || 'Motorista 1';
+        const d2 = (currentDay.driver2 || '').trim() || 'Motorista 2';
+        const previousVal = els.opAssumeDriverSelect.value;
+
+        els.opAssumeDriverSelect.innerHTML = '';
+
+        const opt1 = document.createElement('option');
+        opt1.value = d1;
+        opt1.textContent = d1;
+
+        const opt2 = document.createElement('option');
+        opt2.value = d2;
+        opt2.textContent = d2;
+
+        if (Number(currentDay.driverCount) === 2) {
+          els.opAssumeDriverSelect.appendChild(opt2);
+          els.opAssumeDriverSelect.appendChild(opt1);
+        } else {
+          els.opAssumeDriverSelect.appendChild(opt1);
+          els.opAssumeDriverSelect.appendChild(opt2);
+        }
+
+        if (previousVal === d1 || previousVal === d2) {
+          els.opAssumeDriverSelect.value = previousVal;
+        }
+      }
+
+      function rebuildOperationTypes(isTwoDrivers) {
+        const prevValue = els.opTypeSelect.value;
+        const baseTypes = ['Carga', 'Descarga', 'Pausa', 'Abastecimento', 'Troca de Reboque'];
+        if (isTwoDrivers) {
+          baseTypes.push('Troca de Cartão');
+        }
+
+        els.opTypeSelect.innerHTML = '';
+        baseTypes.forEach(function (t) {
+          const opt = document.createElement('option');
+          opt.value = t;
+          opt.textContent = t;
+          els.opTypeSelect.appendChild(opt);
+        });
+
+        if (baseTypes.indexOf(prevValue) !== -1) {
+          els.opTypeSelect.value = prevValue;
+        } else {
+          els.opTypeSelect.value = 'Carga';
+        }
+      }
+
+      function updateCurrentTrailerIndicator() {
+        const activeTrailer = (els.trailerPlateInput.value || currentDay.trailerPlate || '').trim();
+        els.currentTrailerIndicator.textContent = activeTrailer
+          ? 'Reboque atual: ' + activeTrailer
+          : 'Reboque atual: Não informado';
+      }
+
+      function syncOperationTypeFields() {
+        const isTwoDrivers = Number(currentDay.driverCount) === 2;
+        rebuildOperationTypes(isTwoDrivers);
+
+        const selectedType = els.opTypeSelect.value;
+        const isRefuel = selectedType === 'Abastecimento';
+        const isTrailerSwap = selectedType === 'Troca de Reboque';
+        const isCardSwap = isTwoDrivers && selectedType === 'Troca de Cartão';
+
+        // Garante visibilidade exclusiva por tipo de operação sem conflitos de seletores
+        els.refuelFieldsBox.classList.toggle('hidden', !isRefuel);
+        els.trailerSwapBox.classList.toggle('hidden', !isTrailerSwap);
+        els.opSecondaryRow.classList.toggle('hidden', isRefuel);
+        els.opNoteField.classList.remove('hidden');
+        els.opDriverField.classList.toggle('hidden', !isCardSwap);
+
+        if (isTrailerSwap) {
+          updateCurrentTrailerIndicator();
+        }
+
+        if (isCardSwap) {
+          els.opNoteLabel.innerHTML = 'Local <span class="optional-hint">(opcional)</span>';
+          els.opNoteInput.placeholder = 'Ex.: Área de serviço, posto, quilómetro...';
+          syncAssumeDriverOptions();
+        } else if (isTrailerSwap) {
+          els.opNoteLabel.innerHTML = 'Local / Nota Extra <span class="optional-hint">(opcional)</span>';
+          els.opNoteInput.placeholder = 'Ex.: Plataforma logística, pátio, observação geral...';
+        } else {
+          els.opNoteLabel.innerHTML = 'Local / Nota <span class="optional-hint">(opcional)</span>';
+          els.opNoteInput.placeholder = 'Ex.: Armazém, cliente, área de serviço...';
+        }
+      }
+
+      function renderCrewState() {
+        const isTwoDrivers = Number(currentDay.driverCount) === 2;
+        els.btn1Motorista.classList.toggle('active', !isTwoDrivers);
+        els.btn2Motoristas.classList.toggle('active', isTwoDrivers);
+        els.driver2Field.classList.toggle('hidden', !isTwoDrivers);
+        syncAssumeDriverOptions();
+        syncOperationTypeFields();
+      }
+
+      function setDriverCount(count) {
+        clearSoftOperationWarning();
+        captureFormIntoActiveRecord();
+        const normalizedCount = Number(count) === 2 ? 2 : 1;
+        currentDay.driverCount = normalizedCount;
+
+        if (normalizedCount !== 2 && els.opTypeSelect.value === 'Troca de Cartão') {
+          els.opTypeSelect.value = 'Carga';
+        }
+
+        saveToStorage();
+        renderCrewState();
+        updateQuickMetrics();
+
+        if (normalizedCount === 2) {
+          notify('Modo de 2 motoristas ativado. Campo do 2º motorista e Troca de Cartão disponíveis.', 'success');
+          setTimeout(function () {
+            if (els.driver2Input) {
+              els.driver2Input.focus();
+            }
+          }, 40);
+        } else {
+          notify('Modo de 1 motorista ativado.', 'info');
+        }
+      }
+
+      function timeToMinutes(hhmm) {
+        if (!hhmm || typeof hhmm !== 'string') return null;
+        const parts = hhmm.split(':');
+        if (parts.length !== 2) return null;
+        const h = Number(parts[0]);
+        const m = Number(parts[1]);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
+
+      function buildSoftWarningsForOperation(time, kmValue) {
+        const warnings = [];
+        const startKmVal = els.startKmInput.value !== '' ? Number(els.startKmInput.value) : null;
+
+        if (startKmVal !== null && !Number.isNaN(startKmVal) && kmValue < startKmVal) {
+          warnings.push('KM (' + kmValue + ') inferior ao KM inicial (' + startKmVal + ')');
+        }
+
+        const ops = Array.isArray(currentDay.operations) ? currentDay.operations : [];
+        if (ops.length > 0) {
+          const lastOp = ops[ops.length - 1];
+          const lastKm = Number(lastOp.km);
+          if (!Number.isNaN(lastKm) && kmValue < lastKm) {
+            warnings.push('KM (' + kmValue + ') inferior ao último KM registado (' + lastKm + ')');
+          }
+
+          const currentMins = timeToMinutes(time);
+          const lastMins = timeToMinutes(lastOp.time);
+          if (currentMins !== null && lastMins !== null && currentMins < lastMins) {
+            warnings.push('hora (' + time + ') anterior à operação anterior (' + (lastOp.time || '--:--') + ')');
+          }
+        }
+
+        return warnings;
+      }
+
+      function commitOperationPayload(payload) {
+        currentDay.operations.push(payload.operation);
+
+        if (payload.operation.type === 'Troca de Reboque' && payload.operation.trailerSwap) {
+          const nextPlate = payload.operation.trailerSwap.newTrailerPlate;
+          currentDay.trailerPlate = nextPlate;
+          els.trailerPlateInput.value = nextPlate;
+          updateCurrentTrailerIndicator();
+        }
+
+        els.opTimeInput.value = '';
+        els.opKmInput.value = '';
+        els.opNoteInput.value = '';
+        els.refuelStationInput.value = '';
+        els.refuelLitersInput.value = '';
+        els.refuelProductSelect.value = 'Gasóleo';
+        els.newTrailerPlateInput.value = '';
+        els.trailerDamageInput.value = '';
+        clearSoftOperationWarning();
+
+        persistSnapshotNow();
+        renderOperationsList();
+        updateQuickMetrics();
+
+        if (currentDay.closed || editingHistoryId) {
+          els.reportOutputTextarea.value = buildReportText(currentDay);
+        }
+
+        notify('Operação "' + payload.operation.type + '" adicionada.', 'success');
+      }
+
+      function handleAddOperation() {
+        const type = els.opTypeSelect.value;
+        const time = els.opTimeInput.value;
+        const kmRaw = els.opKmInput.value;
+
+        if (type === 'Troca de Cartão' && Number(currentDay.driverCount) !== 2) {
+          els.opTypeSelect.value = 'Carga';
+          syncOperationTypeFields();
+          notify('A troca de cartão só está disponível quando 2 motoristas estão selecionados.', 'error');
+          return;
+        }
+
+        if (!time) {
+          notify('Informe a hora da operação.', 'error');
+          els.opTimeInput.focus();
+          return;
+        }
+
+        if (kmRaw === '' || Number.isNaN(Number(kmRaw)) || Number(kmRaw) < 0) {
+          notify('Informe um valor de KM válido para a operação.', 'error');
+          els.opKmInput.focus();
+          return;
+        }
+
+        const kmValue = Number(kmRaw);
+        let detail = '';
+        let refuelData = null;
+        let trailerSwapData = null;
+
+        if (type === 'Abastecimento') {
+          const station = els.refuelStationInput.value.trim();
+          const litersRaw = els.refuelLitersInput.value;
+          const product = els.refuelProductSelect.value || 'Gasóleo';
+
+          if (!station) {
+            notify('Informe qual posto abasteceu.', 'error');
+            els.refuelStationInput.focus();
+            return;
+          }
+
+          if (litersRaw === '' || Number.isNaN(Number(litersRaw)) || Number(litersRaw) <= 0) {
+            notify('Informe a quantidade de litros abastecida.', 'error');
+            els.refuelLitersInput.focus();
+            return;
+          }
+
+          const litersNum = Number(litersRaw);
+          refuelData = {
+            station: station,
+            liters: litersNum,
+            product: product
+          };
+          detail = 'Posto: ' + station + ' | Litros: ' + formatNumberPt(litersNum) + ' L | Produto: ' + product;
+        } else if (type === 'Troca de Reboque') {
+          const newTrailerPlate = els.newTrailerPlateInput.value.trim();
+          const damageNotes = els.trailerDamageInput.value.trim();
+          const previousTrailer = (els.trailerPlateInput.value || currentDay.trailerPlate || '').trim() || 'Não informado';
+          const extraNote = els.opNoteInput.value.trim();
+
+          if (!newTrailerPlate) {
+            notify('Informe a nova matrícula do reboque.', 'error');
+            els.newTrailerPlateInput.focus();
+            return;
+          }
+
+          trailerSwapData = {
+            previousTrailerPlate: previousTrailer,
+            newTrailerPlate: newTrailerPlate,
+            damageNotes: damageNotes
+          };
+
+          const parts = ['De: ' + previousTrailer + ' -> Para: ' + newTrailerPlate];
+          if (damageNotes) {
+            parts.push('Avarias: ' + damageNotes);
+          } else {
+            parts.push('Avarias: Nenhuma avaria registada');
+          }
+          if (extraNote) {
+            parts.push('Local/Nota: ' + extraNote);
+          }
+          detail = parts.join(' | ');
+        } else if (type === 'Troca de Cartão') {
+          const assumedDriver = els.opAssumeDriverSelect.value || 'Motorista';
+          const localVal = els.opNoteInput.value.trim();
+          detail = (localVal ? 'Local: ' + localVal + ' | ' : '') + 'Quem vai conduzir: ' + assumedDriver;
+        } else {
+          detail = els.opNoteInput.value.trim();
+        }
+
+        const operationObj = {
+          id: 'op-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          type: type,
+          time: time,
+          km: kmValue,
+          detail: detail,
+          refuel: refuelData,
+          trailerSwap: trailerSwapData
+        };
+
+        const warnings = buildSoftWarningsForOperation(time, kmValue);
+        if (warnings.length > 0) {
+          pendingOperationPayload = { operation: operationObj };
+          const msgText = 'Atenção: ' + warnings.join(' e ') + '. Deseja registar mesmo assim?';
+          els.opSoftWarningText.textContent = msgText;
+          els.opSoftWarningBox.classList.remove('hidden');
+          notify(msgText, 'warning');
+          return;
+        }
+
+        commitOperationPayload({ operation: operationObj });
+      }
+
+      function handleDeleteOperation(index) {
+        if (index < 0 || index >= currentDay.operations.length) return;
+        const removed = currentDay.operations[index];
+        currentDay.operations.splice(index, 1);
+        clearSoftOperationWarning();
+        persistSnapshotNow();
+        renderOperationsList();
+        updateQuickMetrics();
+
+        if (currentDay.closed || editingHistoryId) {
+          els.reportOutputTextarea.value = buildReportText(currentDay);
+        }
+
+        notify('Operação "' + removed.type + '" removida.', 'info');
+      }
+
+      function summarizeOperations(opsList) {
+        const list = Array.isArray(opsList) ? opsList : [];
+        const counts = {
+          total: list.length,
+          carga: 0,
+          descarga: 0,
+          pausa: 0,
+          abastecimento: 0,
+          trocaReboque: 0,
+          trocaCartao: 0
+        };
+
+        let gasoleoLiters = 0;
+        let adblueLiters = 0;
+        const trailerDamages = [];
+
+        list.forEach(function (op) {
+          if (op.type === 'Carga') counts.carga += 1;
+          else if (op.type === 'Descarga') counts.descarga += 1;
+          else if (op.type === 'Pausa') counts.pausa += 1;
+          else if (op.type === 'Abastecimento') {
+            counts.abastecimento += 1;
+            if (op.refuel && typeof op.refuel.liters === 'number' && !Number.isNaN(op.refuel.liters)) {
+              if (op.refuel.product === 'AdBlue') {
+                adblueLiters += op.refuel.liters;
+              } else {
+                gasoleoLiters += op.refuel.liters;
+              }
+            } else if (op.detail) {
+              const matchLiters = op.detail.match(/Litros:\s*([0-9]+(?:[.,][0-9]+)?)/i);
+              if (matchLiters) {
+                const parsed = Number(matchLiters[1].replace(',', '.'));
+                if (!Number.isNaN(parsed)) {
+                  if (/AdBlue/i.test(op.detail)) {
+                    adblueLiters += parsed;
+                  } else {
+                    gasoleoLiters += parsed;
+                  }
+                }
+              }
+            }
+          } else if (op.type === 'Troca de Reboque') {
+            counts.trocaReboque += 1;
+            if (op.trailerSwap && op.trailerSwap.damageNotes && op.trailerSwap.damageNotes.trim()) {
+              trailerDamages.push({
+                time: op.time || '--:--',
+                plate: op.trailerSwap.newTrailerPlate || 'Reboque',
+                notes: op.trailerSwap.damageNotes.trim()
+              });
+            } else if (op.detail) {
+              const matchDamage = op.detail.match(/Avarias:\s*([^|]+)/i);
+              if (matchDamage && matchDamage[1]) {
+                const dmgText = matchDamage[1].trim();
+                if (dmgText && !/^Nenhuma avaria registada$/i.test(dmgText)) {
+                  trailerDamages.push({
+                    time: op.time || '--:--',
+                    plate: 'Reboque',
+                    notes: dmgText
+                  });
+                }
+              }
+            }
+          } else if (op.type === 'Troca de Cartão') {
+            counts.trocaCartao += 1;
+          }
+        });
+
+        return {
+          counts: counts,
+          gasoleoLiters: gasoleoLiters,
+          adblueLiters: adblueLiters,
+          totalLiters: gasoleoLiters + adblueLiters,
+          trailerDamages: trailerDamages
+        };
+      }
+
+      function buildReportText(dayObj) {
+        const dist = calculateKmDistance(dayObj);
+        const summary = summarizeOperations(dayObj.operations);
+        const lines = [];
+
+        lines.push('============================================================');
+        lines.push('              RELATÓRIO DIÁRIO DE VIAGEM                    ');
+        lines.push('                 CAMINHÃO PESADO                            ');
+        lines.push('============================================================');
+        lines.push('Data:                 ' + formatDatePt(dayObj.openDate));
+        lines.push('Tripulação:           ' + (Number(dayObj.driverCount) === 2 ? '2 Motoristas' : '1 Motorista'));
+
+        if (dayObj.driver1 && dayObj.driver1.trim()) {
+          lines.push('Motorista 1:          ' + dayObj.driver1.trim());
+        }
+        if (Number(dayObj.driverCount) === 2 && dayObj.driver2 && dayObj.driver2.trim()) {
+          lines.push('Motorista 2:          ' + dayObj.driver2.trim());
+        }
+
+        lines.push('Matrícula Caminhão:   ' + ((dayObj.truckPlate || '').trim() || 'Não informada'));
+        lines.push('Matrícula Reboque:    ' + ((dayObj.trailerPlate || '').trim() || 'Não informada'));
+        lines.push('------------------------------------------------------------');
+        lines.push('Hora de Abertura:     ' + (dayObj.openTime || 'Não informada'));
+        lines.push('KM Inicial:           ' + (dayObj.startKm !== '' ? dayObj.startKm + ' km' : 'Não informado'));
+        lines.push('Hora de Fecho:        ' + (dayObj.closeTime || 'Não informada'));
+        lines.push('KM Final:             ' + (dayObj.endKm !== '' ? dayObj.endKm + ' km' : 'Não informado'));
+        lines.push('KM Percorridos:       ' + (dist !== null ? dist + ' km' : 'Não calculado'));
+        lines.push('------------------------------------------------------------');
+        lines.push('RESUMO DE OPERAÇÕES E COMBUSTÍVEL:');
+        lines.push('  Total de Operações: ' + summary.counts.total +
+          ' (Cargas: ' + summary.counts.carga +
+          ', Descargas: ' + summary.counts.descarga +
+          ', Pausas: ' + summary.counts.pausa +
+          ', Abastecimentos: ' + summary.counts.abastecimento +
+          ', Trocas de Reboque: ' + summary.counts.trocaReboque +
+          ', Trocas de Cartão: ' + summary.counts.trocaCartao + ')');
+        lines.push('  Gasóleo Abastecido: ' + formatNumberPt(summary.gasoleoLiters) + ' L');
+        lines.push('  AdBlue Abastecido:  ' + formatNumberPt(summary.adblueLiters) + ' L');
+        lines.push('  Total Abastecido:   ' + formatNumberPt(summary.totalLiters) + ' L');
+        if (summary.trailerDamages.length > 0) {
+          const damageSummary = summary.trailerDamages
+            .map(function (d) {
+              return '[' + d.time + ' - ' + d.plate + '] ' + d.notes;
+            })
+            .join(' ; ');
+          lines.push('  Avarias em Reboques: ' + damageSummary);
+        } else {
+          lines.push('  Avarias em Reboques: Nenhuma avaria registada');
+        }
+        lines.push('------------------------------------------------------------');
+        lines.push('HISTÓRICO DE OPERAÇÕES DO DIA:');
+
+        if (!Array.isArray(dayObj.operations) || dayObj.operations.length === 0) {
+          lines.push('  (Nenhuma operação registada)');
+        } else {
+          const sortedOps = dayObj.operations.slice().sort(function (a, b) {
+            return String(a.time || '').localeCompare(String(b.time || ''));
+          });
+
+          sortedOps.forEach(function (op, idx) {
+            const extra = op.detail ? ' | ' + op.detail : '';
+            lines.push('  ' + (idx + 1) + '. [' + (op.time || '--:--') + '] ' + op.type + ' — KM: ' + op.km + extra);
+          });
+        }
+
+        lines.push('============================================================');
+        return lines.join('\n');
+      }
+
+      function handleCloseDay() {
+        if (editingHistoryId) {
+          handleSaveEditedHistoryDay();
+          return;
+        }
+
+        const closeTime = els.closeTimeInput.value;
+        const endKmRaw = els.endKmInput.value;
+        const startKmRaw = els.startKmInput.value;
+
+        if (!closeTime) {
+          notify('Informe a hora de fecho do dia.', 'error');
+          els.closeTimeInput.focus();
+          return;
+        }
+
+        if (endKmRaw === '' || Number.isNaN(Number(endKmRaw)) || Number(endKmRaw) < 0) {
+          notify('Informe um KM final válido.', 'error');
+          els.endKmInput.focus();
+          return;
+        }
+
+        if (startKmRaw !== '' && !Number.isNaN(Number(startKmRaw)) && Number(endKmRaw) < Number(startKmRaw)) {
+          notify('O KM final não pode ser inferior ao KM inicial.', 'error');
+          els.endKmInput.focus();
+          return;
+        }
+
+        captureFormIntoActiveRecord();
+        currentDay.closeTime = closeTime;
+        currentDay.endKm = Number(endKmRaw);
+        currentDay.closed = true;
+        currentDay.closedAt = new Date().toISOString();
+
+        const snapshot = JSON.parse(JSON.stringify(currentDay));
+        const reportText = buildReportText(snapshot);
+
+        const existingIndex = closedHistory.findIndex(function (item) {
+          return item.id === snapshot.id;
+        });
+
+        if (existingIndex >= 0) {
+          closedHistory[existingIndex] = snapshot;
+        } else {
+          closedHistory.unshift(snapshot);
+        }
+
+        // Preserva dados fixos do conjunto e tripulação para o próximo dia
+        const fixedForNextDay = extractFixedData(snapshot);
+        currentDay = createDefaultDayState(fixedForNextDay);
+
+        els.opTimeInput.value = '';
+        els.opKmInput.value = '';
+        els.opNoteInput.value = '';
+        els.refuelStationInput.value = '';
+        els.refuelLitersInput.value = '';
+        els.refuelProductSelect.value = 'Gasóleo';
+        els.newTrailerPlateInput.value = '';
+        els.trailerDamageInput.value = '';
+        clearSoftOperationWarning();
+
+        saveToStorage();
+        renderAll();
+        els.reportOutputTextarea.value = reportText;
+
+        notify('Dia fechado e guardado no histórico. Dados fixos preservados para o próximo dia.', 'success');
+      }
+
+      function handleEditHistoryDay(index) {
+        if (index < 0 || index >= closedHistory.length) return;
+        const target = closedHistory[index];
+
+        if (!editingHistoryId) {
+          captureFormIntoActiveRecord();
+          draftBeforeEdit = JSON.parse(JSON.stringify(currentDay));
+        }
+
+        clearSoftOperationWarning();
+        editingHistoryId = target.id;
+        currentDay = Object.assign(createDefaultDayState(), JSON.parse(JSON.stringify(target)), {
+          closed: true
+        });
+        if (!Array.isArray(currentDay.operations)) {
+          currentDay.operations = [];
+        }
+        currentDay.driverCount = Number(currentDay.driverCount) === 2 ? 2 : 1;
+
+        saveToStorage();
+        renderAll();
+        els.reportOutputTextarea.value = buildReportText(currentDay);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        notify('A editar o dia ' + formatDatePt(currentDay.openDate) + '.', 'info');
+      }
+
+      function handleSaveEditedHistoryDay() {
+        if (!editingHistoryId) return;
+
+        const closeTime = els.closeTimeInput.value;
+        const endKmRaw = els.endKmInput.value;
+        const startKmRaw = els.startKmInput.value;
+
+        if (!closeTime) {
+          notify('Informe a hora de fecho do dia.', 'error');
+          els.closeTimeInput.focus();
+          return;
+        }
+
+        if (endKmRaw === '' || Number.isNaN(Number(endKmRaw)) || Number(endKmRaw) < 0) {
+          notify('Informe um KM final válido.', 'error');
+          els.endKmInput.focus();
+          return;
+        }
+
+        if (startKmRaw !== '' && !Number.isNaN(Number(startKmRaw)) && Number(endKmRaw) < Number(startKmRaw)) {
+          notify('O KM final não pode ser inferior ao KM inicial.', 'error');
+          els.endKmInput.focus();
+          return;
+        }
+
+        captureFormIntoActiveRecord();
+        currentDay.id = editingHistoryId;
+        currentDay.closed = true;
+        currentDay.updatedAt = new Date().toISOString();
+
+        const updatedSnapshot = JSON.parse(JSON.stringify(currentDay));
+        const idx = closedHistory.findIndex(function (item) {
+          return item.id === editingHistoryId;
+        });
+
+        if (idx >= 0) {
+          closedHistory[idx] = updatedSnapshot;
+        } else {
+          closedHistory.unshift(updatedSnapshot);
+        }
+
+        const reportText = buildReportText(updatedSnapshot);
+
+        currentDay = draftBeforeEdit
+          ? Object.assign(createDefaultDayState(), draftBeforeEdit)
+          : createDefaultDayState();
+        editingHistoryId = null;
+        draftBeforeEdit = null;
+        clearSoftOperationWarning();
+
+        saveToStorage();
+        renderAll();
+        els.reportOutputTextarea.value = reportText;
+
+        notify('Alterações do dia anterior guardadas no histórico.', 'success');
+      }
+
+      function handleCancelEdit() {
+        if (!editingHistoryId) return;
+
+        currentDay = draftBeforeEdit
+          ? Object.assign(createDefaultDayState(), draftBeforeEdit)
+          : createDefaultDayState();
+        editingHistoryId = null;
+        draftBeforeEdit = null;
+        clearSoftOperationWarning();
+
+        saveToStorage();
+        renderAll();
+        notify('Edição cancelada. Turno atual restaurado.', 'info');
+      }
+
+      async function handleCopyReport() {
+        let text = els.reportOutputTextarea.value;
+        if (!text || !text.trim()) {
+          captureFormIntoActiveRecord();
+          text = buildReportText(currentDay);
+          els.reportOutputTextarea.value = text;
+        }
+
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            notify('Relatório copiado para a área de transferência.', 'success');
+            return;
+          }
+        } catch (err) {
+          // Segue para fallback clássico com execCommand
+        }
+
+        try {
+          els.reportOutputTextarea.removeAttribute('readonly');
+          els.reportOutputTextarea.select();
+          els.reportOutputTextarea.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          els.reportOutputTextarea.setAttribute('readonly', 'readonly');
+
+          if (ok) {
+            notify('Relatório copiado para a área de transferência.', 'success');
+          } else {
+            notify('Não foi possível copiar automaticamente.', 'error');
+          }
+        } catch (err) {
+          els.reportOutputTextarea.setAttribute('readonly', 'readonly');
+          notify('Não foi possível copiar automaticamente.', 'error');
+        }
+      }
+
+      function downloadReportTxt(dayObj) {
+        try {
+          const text = buildReportText(dayObj);
+          const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+
+          const safeDate = (dayObj.openDate || getTodayIso()).replace(/[^0-9-]/g, '');
+          const safePlate = (dayObj.truckPlate || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+          const fileName = 'relatorio_viagem_' + safeDate + (safePlate ? '_' + safePlate : '') + '.txt';
+
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', fileName);
+          link.style.display = 'none';
+
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1500);
+
+          notify('Arquivo "' + fileName + '" gerado para download.', 'success');
+        } catch (err) {
+          console.error('Erro ao baixar arquivo .txt:', err);
+          notify('Erro ao gerar o arquivo .TXT.', 'error');
+        }
+      }
+
+      function handleStartNewDay() {
+        const keepTruck = els.truckPlateInput.value || currentDay.truckPlate;
+        const keepTrailer = els.trailerPlateInput.value || currentDay.trailerPlate;
+        const keepDriver1 = els.driver1Input.value || currentDay.driver1;
+        const keepDriver2 = els.driver2Input.value || currentDay.driver2;
+        const keepDriverCount = Number(currentDay.driverCount) === 2 ? 2 : 1;
+
+        editingHistoryId = null;
+        draftBeforeEdit = null;
+        clearSoftOperationWarning();
+
+        currentDay = createDefaultDayState({
+          driverCount: keepDriverCount,
+          driver1: keepDriver1,
+          driver2: keepDriver2,
+          truckPlate: keepTruck,
+          trailerPlate: keepTrailer
+        });
+
+        els.opTimeInput.value = '';
+        els.opKmInput.value = '';
+        els.opNoteInput.value = '';
+        els.refuelStationInput.value = '';
+        els.refuelLitersInput.value = '';
+        els.refuelProductSelect.value = 'Gasóleo';
+        els.newTrailerPlateInput.value = '';
+        els.trailerDamageInput.value = '';
+        els.reportOutputTextarea.value = '';
+
+        saveToStorage();
+        renderAll();
+        notify('Novo dia iniciado. Histórico anterior preservado.', 'info');
+      }
+
+      function handleDeleteHistoryItem(index) {
+        if (index < 0 || index >= closedHistory.length) return;
+        const item = closedHistory[index];
+
+        if (editingHistoryId && item.id === editingHistoryId) {
+          editingHistoryId = null;
+          draftBeforeEdit = null;
+          currentDay = createDefaultDayState();
+        }
+
+        closedHistory.splice(index, 1);
+        saveToStorage();
+        renderAll();
+        notify('Registo de ' + formatDatePt(item.openDate) + ' removido do histórico.', 'info');
+      }
+
+      function getBadgeClass(type) {
+        if (type === 'Troca de Cartão') return 'op-badge troca';
+        if (type === 'Abastecimento') return 'op-badge abastecimento';
+        if (type === 'Troca de Reboque') return 'op-badge reboque';
+        return 'op-badge';
+      }
+
+      function renderOperationsList() {
+        const ops = currentDay.operations || [];
+        els.opCountTag.textContent = ops.length === 1 ? '1 registo' : ops.length + ' registos';
+        els.operationsList.innerHTML = '';
+
+        if (ops.length === 0) {
+          els.emptyOperationsMsg.classList.remove('hidden');
+          return;
+        }
+
+        els.emptyOperationsMsg.classList.add('hidden');
+
+        ops.forEach(function (op, index) {
+          const li = document.createElement('li');
+          li.className = 'op-item';
+
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'op-meta';
+
+          const mainRow = document.createElement('div');
+          mainRow.className = 'op-main';
+
+          const badge = document.createElement('span');
+          badge.className = getBadgeClass(op.type);
+          badge.textContent = op.type;
+
+          const timeKmText = document.createElement('span');
+          timeKmText.textContent = (op.time || '--:--') + ' • ' + op.km + ' km';
+
+          mainRow.appendChild(badge);
+          mainRow.appendChild(timeKmText);
+
+          const subRow = document.createElement('div');
+          subRow.className = 'op-sub';
+          subRow.textContent = op.detail || 'Sem observação adicional';
+
+          metaDiv.appendChild(mainRow);
+          metaDiv.appendChild(subRow);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.textContent = 'Apagar';
+          delBtn.setAttribute('aria-label', 'Apagar operação ' + op.type + ' às ' + op.time);
+          delBtn.addEventListener('click', function () {
+            handleDeleteOperation(index);
+          });
+
+          li.appendChild(metaDiv);
+          li.appendChild(delBtn);
+          els.operationsList.appendChild(li);
+        });
+      }
+
+      function renderHistoryList() {
+        els.historyCountTag.textContent =
+          closedHistory.length === 1 ? '1 dia' : closedHistory.length + ' dias';
+        els.historyList.innerHTML = '';
+
+        if (closedHistory.length === 0) {
+          els.emptyHistoryMsg.classList.remove('hidden');
+          return;
+        }
+
+        els.emptyHistoryMsg.classList.add('hidden');
+
+        closedHistory.forEach(function (item, index) {
+          const cardRow = document.createElement('div');
+          cardRow.className = 'history-item';
+
+          const infoDiv = document.createElement('div');
+          infoDiv.className = 'op-meta';
+
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'op-main';
+          const plateLabel = (item.truckPlate || '').trim() || 'Sem matrícula';
+          const dist = calculateKmDistance(item);
+          const distLabel = dist !== null ? ' • ' + dist + ' km' : '';
+          titleDiv.textContent = formatDatePt(item.openDate) + ' • ' + plateLabel + distLabel;
+
+          const subDiv = document.createElement('div');
+          subDiv.className = 'op-sub';
+          const opsCount = Array.isArray(item.operations) ? item.operations.length : 0;
+          subDiv.textContent =
+            'Turno: ' + (item.openTime || '--:--') + ' às ' + (item.closeTime || '--:--') +
+            ' • ' + opsCount + (opsCount === 1 ? ' operação' : ' operações');
+
+          infoDiv.appendChild(titleDiv);
+          infoDiv.appendChild(subDiv);
+
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'history-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-warning btn-sm';
+          editBtn.textContent = 'Editar';
+          editBtn.addEventListener('click', function () {
+            handleEditHistoryDay(index);
+          });
+
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.className = 'btn btn-secondary btn-sm';
+          viewBtn.textContent = 'Ver Texto';
+          viewBtn.addEventListener('click', function () {
+            els.reportOutputTextarea.value = buildReportText(item);
+            els.reportOutputTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            notify('Relatório de ' + formatDatePt(item.openDate) + ' carregado na caixa de texto.', 'info');
+          });
+
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'btn btn-primary btn-sm';
+          dlBtn.textContent = 'Baixar .TXT';
+          dlBtn.addEventListener('click', function () {
+            downloadReportTxt(item);
+          });
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'btn btn-danger';
+          removeBtn.textContent = 'Apagar';
+          removeBtn.addEventListener('click', function () {
+            handleDeleteHistoryItem(index);
+          });
+
+          actionsDiv.appendChild(editBtn);
+          actionsDiv.appendChild(viewBtn);
+          actionsDiv.appendChild(dlBtn);
+          actionsDiv.appendChild(removeBtn);
+
+          cardRow.appendChild(infoDiv);
+          cardRow.appendChild(actionsDiv);
+          els.historyList.appendChild(cardRow);
+        });
+      }
+
+      function renderAll() {
+        const isEditing = Boolean(editingHistoryId);
+
+        els.driver1Input.value = currentDay.driver1 || '';
+        els.driver2Input.value = currentDay.driver2 || '';
+        els.truckPlateInput.value = currentDay.truckPlate || '';
+        els.trailerPlateInput.value = currentDay.trailerPlate || '';
+        els.openDateInput.value = currentDay.openDate || getTodayIso();
+        els.openTimeInput.value = currentDay.openTime || '';
+        els.startKmInput.value = currentDay.startKm === '' ? '' : currentDay.startKm;
+        els.closeTimeInput.value = currentDay.closeTime || '';
+        els.endKmInput.value = currentDay.endKm === '' ? '' : currentDay.endKm;
+
+        els.editModeBanner.classList.toggle('hidden', !isEditing);
+        els.closeDayActionRow.classList.toggle('hidden', isEditing);
+        els.saveEditActionRow.classList.toggle('hidden', !isEditing);
+
+        if (isEditing) {
+          els.editModeLabel.textContent =
+            'A editar dia fechado de ' + formatDatePt(currentDay.openDate) +
+            ((currentDay.truckPlate || '').trim() ? ' (' + currentDay.truckPlate.trim() + ')' : '') + '.';
+          els.statusPill.className = 'status-pill editing';
+          els.statusText.textContent = 'Editando Dia Anterior';
+        } else {
+          els.statusPill.className = 'status-pill';
+          els.statusText.textContent = 'Turno Aberto';
+        }
+
+        renderCrewState();
+        updateKmDistanceDisplay();
+        updateQuickMetrics();
+        renderOperationsList();
+        renderHistoryList();
+      }
+
+      function bindEvents() {
+        els.btn1Motorista.addEventListener('click', function () {
+          setDriverCount(1);
+        });
+
+        els.btn2Motoristas.addEventListener('click', function () {
+          setDriverCount(2);
+        });
+
+        els.driver1Input.addEventListener('input', function (e) {
+          currentDay.driver1 = e.target.value;
+          syncAssumeDriverOptions();
+          saveToStorage();
+        });
+
+        els.driver2Input.addEventListener('input', function (e) {
+          currentDay.driver2 = e.target.value;
+          syncAssumeDriverOptions();
+          saveToStorage();
+        });
+
+        els.truckPlateInput.addEventListener('input', function (e) {
+          currentDay.truckPlate = e.target.value;
+          updateQuickMetrics();
+          saveToStorage();
+        });
+
+        els.trailerPlateInput.addEventListener('input', function (e) {
+          currentDay.trailerPlate = e.target.value;
+          updateQuickMetrics();
+          updateCurrentTrailerIndicator();
+          saveToStorage();
+        });
+
+        els.openDateInput.addEventListener('change', function (e) {
+          currentDay.openDate = e.target.value || getTodayIso();
+          updateQuickMetrics();
+          saveToStorage();
+        });
+
+        els.openTimeInput.addEventListener('input', function (e) {
+          currentDay.openTime = e.target.value;
+          saveToStorage();
+        });
+
+        els.startKmInput.addEventListener('input', function (e) {
+          clearSoftOperationWarning();
+          currentDay.startKm = e.target.value === '' ? '' : Number(e.target.value);
+          updateKmDistanceDisplay();
+          saveToStorage();
+        });
+
+        els.closeTimeInput.addEventListener('input', function (e) {
+          currentDay.closeTime = e.target.value;
+          saveToStorage();
+        });
+
+        els.endKmInput.addEventListener('input', function (e) {
+          currentDay.endKm = e.target.value === '' ? '' : Number(e.target.value);
+          updateKmDistanceDisplay();
+          saveToStorage();
+        });
+
+        els.opTypeSelect.addEventListener('change', function () {
+          clearSoftOperationWarning();
+          syncOperationTypeFields();
+          if (els.opTypeSelect.value === 'Troca de Cartão' && Number(currentDay.driverCount) === 2) {
+            notify('Troca de cartão selecionada: preencha Hora, KM, Local e Quem vai conduzir.', 'info');
+          } else if (els.opTypeSelect.value === 'Troca de Reboque') {
+            notify('Troca de reboque selecionada: informe a nova matrícula e, se houver, avarias por escrito.', 'info');
+          }
+        });
+
+        els.opTimeInput.addEventListener('input', clearSoftOperationWarning);
+        els.opKmInput.addEventListener('input', clearSoftOperationWarning);
+
+        els.confirmOpWarningBtn.addEventListener('click', function () {
+          if (pendingOperationPayload) {
+            commitOperationPayload(pendingOperationPayload);
+          }
+        });
+
+        els.cancelOpWarningBtn.addEventListener('click', function () {
+          clearSoftOperationWarning();
+          notify('Conferência aberta: ajuste a hora ou o KM antes de adicionar.', 'info');
+        });
+
+        const nowButtons = document.querySelectorAll('[data-time-target]');
+        nowButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const targetId = btn.getAttribute('data-time-target');
+            const inputEl = document.getElementById(targetId);
+            if (!inputEl) return;
+            const currentVal = getCurrentTimeHHMM();
+            inputEl.value = currentVal;
+
+            if (targetId === 'openTimeInput') {
+              currentDay.openTime = currentVal;
+              saveToStorage();
+            } else if (targetId === 'closeTimeInput') {
+              currentDay.closeTime = currentVal;
+              saveToStorage();
+            } else if (targetId === 'opTimeInput') {
+              clearSoftOperationWarning();
+            }
+          });
+        });
+
+        els.addOpBtn.addEventListener('click', handleAddOperation);
+        els.closeDayBtn.addEventListener('click', handleCloseDay);
+        els.saveEditBtn.addEventListener('click', handleSaveEditedHistoryDay);
+        els.cancelEditBtn.addEventListener('click', handleCancelEdit);
+        els.copyReportBtn.addEventListener('click', handleCopyReport);
+
+        els.downloadTxtBtn.addEventListener('click', function () {
+          captureFormIntoActiveRecord();
+          saveToStorage();
+          downloadReportTxt(currentDay);
+        });
+
+        els.newDayBtn.addEventListener('click', handleStartNewDay);
+
+        els.feedbackCloseBtn.addEventListener('click', function () {
+          els.feedbackBanner.className = 'feedback-banner';
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'hidden') {
+            persistSnapshotNow();
+          }
+        });
+
+        window.addEventListener('pagehide', persistSnapshotNow);
+        window.addEventListener('beforeunload', persistSnapshotNow);
+      }
+
+      window.__ativarDoisCondutores = function () {
+        setDriverCount(2);
+      };
+      window.__ativarUmCondutor = function () {
+        setDriverCount(1);
+      };
+
+      loadFromStorage();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
